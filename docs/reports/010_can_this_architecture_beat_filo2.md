@@ -12,7 +12,7 @@ self-report):**
 | instance | scale | result |
 |---|---|---|
 | Lazio | ~1M, Q=50 | **win**, 0.183 % cheaper, 10 seeds, t = −16.4, also faster (§0.16) |
-| VDA | ~180K, Q=50 | **tie**, +0.023 % at n=15, \|t\| ≈ 1.0, wall clock matched (§0.22) |
+| VDA | 20K, Q=50 | **tie**, +0.023 % at n=15, \|t\| ≈ 1.0, wall clock matched (§0.22) |
 | Lombardia | ~950K, Q=150 | **loss**, 0.106 %, cause diagnosed as route count (§0.21, §0.22) |
 
 Getting there: §0.16/§0.17 corrected a stale-FILO2-budget bug that had
@@ -1118,7 +1118,7 @@ or forcing it in despite the numbers.
 
 ### 0.21 A third instance: Lombardia, ~950K customers — a single-seed exploratory check
 
-Everything above uses two instances (VDA ~180K, Lazio ~1M). Ran a single
+Everything above uses two instances (VDA 20K, Lazio ~1M). Ran a single
 seed on a third — Lombardia (~950K customers, `data/instances/I/Lombardia.vrp`)
 — to see whether Lazio's win is a property of large scale generally, or
 something more specific to Lazio. **This is exploratory, one seed, not a

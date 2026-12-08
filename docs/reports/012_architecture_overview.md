@@ -35,7 +35,7 @@ hundred customers to, in this project's benchmark set, about one million.
 The goal of this project was to build a solver competitive with **FILO2** (Accorsi & Vigo), a
 published, single-threaded, state-of-the-art heuristic specifically designed for very large
 CVRP instances, and to do so by exploiting multi-core parallelism — a resource FILO2's design
-does not use. The benchmark instances (Valle-D'Aosta ~180K customers, Lazio ~1M, Lombardia
+does not use. The benchmark instances (Valle-D'Aosta 20K customers, Lazio ~1M, Lombardia
 ~950K) were deliberately chosen to be FILO2's own published benchmark suite ("Routing One
 Million Customers in a Handful of Minutes," Accorsi & Vigo 2023) specifically so that every
 comparison in this project is against numbers FILO2's own paper already reports, on the exact
@@ -285,7 +285,7 @@ At genuinely equal wall clock, both sides independently verified:
 | Instance | Scale | Result |
 |---|---|---|
 | Lazio | ~1,000,000 | **Win, both axes** — 0.183% cheaper (10 seeds, t = −16.4), 27% faster |
-| Valle-D'Aosta | ~180,000 | **Statistical tie** — +0.023% at n=15, \|t\| ≈ 1.0 |
+| Valle-D'Aosta | 20,000 | **Statistical tie** — +0.023% at n=15, \|t\| ≈ 1.0 |
 | Lombardia | ~950,000 | **Loss, cause diagnosed** — 0.106%, narrowed to 0.088%; the full gap closes with more route-minimization time than currently fits the budget |
 
 ## 15. What's original here, and what isn't

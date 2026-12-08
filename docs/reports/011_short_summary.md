@@ -42,7 +42,7 @@ healing/polish phases are accounted for.
 
 The benchmark for "is this any good" is [FILO2](https://arxiv.org/abs/2306.14205)
 (Accorsi & Vigo), a published, state-of-the-art single-threaded CVRP solver. The
-comparison instances — Valle-D'Aosta, Lazio, Lombardia (real Italian regions, 180,000 to
+comparison instances — Valle-D'Aosta, Lazio, Lombardia (real Italian regions, 20,000 to
 about 1 million customers each) — are FILO2's own published benchmark set, chosen
 deliberately so every result below is a direct comparison against a specific, credible,
 already-published baseline, on the exact instances it was designed and tuned for.
@@ -91,7 +91,7 @@ total distance of the routes they produced (lower is better).
 | Instance | Scale | Result |
 |---|---|---|
 | **Lazio** | ~1,000,000 customers | **We win, on both cost and speed.** Routes 0.183% cheaper on average across 10 independent runs, and 27% faster. The two solvers' results don't even overlap — every one of our 10 runs beat every one of FILO2's. |
-| **Valle-D'Aosta** | ~180,000 customers | **Statistical tie.** Our cost is 0.023% higher on average across 15 runs — small enough to be indistinguishable from run-to-run noise, not a real, repeatable difference either way. |
+| **Valle-D'Aosta** | 20,000 customers | **Statistical tie.** Our cost is 0.023% higher on average across 15 runs — small enough to be indistinguishable from run-to-run noise, not a real, repeatable difference either way. |
 | **Lombardia** | ~950,000 customers | **We lose, by a known and explained amount.** Routes cost 0.106% more, for a specific, identified reason (below) rather than an unexplained shortfall. |
 
 **The result that matters most here isn't any single row — it's that scale alone doesn't

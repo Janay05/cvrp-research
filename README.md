@@ -8,7 +8,7 @@ independent chunks, runs iterated local search on each chunk in parallel, then h
 boundaries the partitioning created. It's benchmarked directly against
 [FILO2](https://arxiv.org/abs/2306.14205) (Accorsi & Vigo), the published state-of-the-art
 CVRP solver, on FILO2's own Italian-region benchmark instances (Valle-D'Aosta, Lazio,
-Lombardia — 180K to ~1M customers), so every comparison below is against numbers that
+Lombardia — 20K to ~1M customers), so every comparison below is against numbers that
 solver's own paper reports, on the instances it was designed and tuned for.
 
 **An earlier approach was tried and set aside before this one**: partition the instance
@@ -26,7 +26,7 @@ account of why that approach was set aside.
 | Instance | Scale | Result |
 |---|---|---|
 | **Lazio** | ~1,000,000 customers | **Win, both axes.** 0.183% cheaper (10 seeds, t = -16.4), 27% faster, zero overlap between the two solvers' cost distributions. |
-| **Valle-D'Aosta** | ~180,000 customers | **Statistical tie.** +0.023% at n=15, \|t\| ~ 1.0 (a real ILS win requires \|t\| well above that). |
+| **Valle-D'Aosta** | 20,000 customers | **Statistical tie.** +0.023% at n=15, \|t\| ~ 1.0 (a real ILS win requires \|t\| well above that). |
 | **Lombardia** | ~950,000 customers | **Loss, cause diagnosed.** 0.106%, narrowed to 0.088% under budget; closing it outright needs ~3x the current time budget in one specific pass — a known, scoped engineering target, not an open question. |
 
 Every number above is independently recomputed from raw route data (`src/verifier.py` for
@@ -46,7 +46,7 @@ T3/ROUTEMIN: per-chunk route-count minimization (ported from FILO2)
    |
 Stage 2: per-chunk parallel ILS (ruin / recreate / local_search), P threads, no cross-chunk visibility
    |
-Stage 3: graph-colored parallel boundary healing (disjoint chunk-pairs run concurrently, lock-free)
+Stage 3: graph-colored parallel boundary healing (disjoint chunk-pairs searched concurrently; changes to the shared solution serialized by one mutex)
    |
 Stage 4: route cleanup (dissolve near-empty routes where it doesn't cost anything)
    |
@@ -55,8 +55,9 @@ Stage 5: single-threaded polish over the full, un-partitioned graph
 
 Threads never touch another thread's chunk during Stage 1/2 — that's what makes them
 embarrassingly parallel. The cost of that isolation is chunk-boundary artifacts, which Stage 3
-(parallel, still no cross-thread locking on the hot path — chunk-pairs are edge-colored so a
-color class's pairs are pairwise disjoint) and Stage 5 (serial, whole graph, cheap because it's
+(chunk-pairs are edge-colored so a color class's pairs are pairwise disjoint and are searched
+concurrently; every change to the shared solution, i.e. ruin, recreate and each applied move,
+takes `route_creation_mutex`, so the stage is parallel but not lock-free) and Stage 5 (serial, whole graph, cheap because it's
 short) exist specifically to fix.
 
 **Local search** (`local_search` in `Stage2_ILS.cpp`) dispatches 20 operators from one shared
@@ -153,7 +154,7 @@ FILO2's 7.17 GB on the identical instance and machine. At `-p 16` on the same in
 reliably exceeds a 10GB memory ceiling and crashes rather than degrading gracefully — confirmed
 directly, not theoretical.
 
-**Practical implication:** running the three headline instances (all ~180K-1M customers) at
+**Practical implication:** running the three headline instances (20K to ~1M customers) at
 their validated configs wants **10GB+ of available RAM**; on a tighter budget, use a lower `-p`
 first rather than a shorter time budget. This is a known, understood cost of the per-thread
 arena design (see `docs/reports/012_architecture_overview.md`, "Known open items") — not
