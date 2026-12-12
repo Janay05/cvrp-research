@@ -7,9 +7,8 @@ running one search over the whole instance, it partitions the graph geographical
 independent chunks, runs iterated local search on each chunk in parallel, then heals the
 boundaries the partitioning created. It's benchmarked directly against
 [FILO2](https://arxiv.org/abs/2306.14205) (Accorsi & Vigo), the published state-of-the-art
-CVRP solver, on FILO2's own Italian-region benchmark instances (Valle-D'Aosta, Lazio,
-Lombardia — 20K to ~1M customers), so every comparison below is against numbers that
-solver's own paper reports, on the instances it was designed and tuned for.
+CVRP solver, on FILO2's own Italian-region benchmark instances (all 20, from 20K to 1M
+customers), so every comparison below is on the instances FILO2 was designed and tuned for.
 
 **An earlier approach was tried and set aside before this one**: partition the instance
 geographically (as here), but dispatch each region to [HGS-CVRP](https://github.com/vidalt/HGS-CVRP)
@@ -27,13 +26,66 @@ account of why that approach was set aside.
 |---|---|---|
 | **Lazio** | ~1,000,000 customers | **Win, both axes.** 0.183% cheaper (10 seeds, t = -16.4), 27% faster, zero overlap between the two solvers' cost distributions. |
 | **Valle-D'Aosta** | 20,000 customers | **Statistical tie.** +0.023% at n=15, \|t\| ~ 1.0 (a real ILS win requires \|t\| well above that). |
-| **Lombardia** | ~950,000 customers | **Loss, cause diagnosed.** 0.106%, narrowed to 0.088% under budget; closing it outright needs ~3x the current time budget in one specific pass — a known, scoped engineering target, not an open question. |
+| **Lombardia** | ~950,000 customers | **Ahead with the current build:** 0.065% cheaper on 3 of 3 seeds in the 20-instance run below. An earlier build lost by 0.106% (1 seed), traced to surplus routes. |
 
 Every number above is independently recomputed from raw route data (`src/verifier.py` for
 our own output, `src/verify_filo2.py` for FILO2's), never taken from either solver's own
 self-reported cost. Full methodology, the seed counts behind each result, and a
 5-seed-vs-15-seed reversal that's the reason those seed counts are what they are:
 [`docs/reports/010_can_this_architecture_beat_filo2.md`](docs/reports/010_can_this_architecture_beat_filo2.md).
+
+## All 20 Italian-region instances, one fixed configuration
+
+To see where the architecture wins and where it doesn't, the current build (source at `56090c9`) was run on every
+I-set instance with **one configuration and no per-instance tuning** (the Lazio config, stage
+budgets scaled by max(0.25, n / 1M)), 3 seeds each, `-p 4`, on a 10 GB WSL2 VM (i7-14700HX).
+FILO2 (1 thread) got exactly our wall clock per run. FILO2x, the authors' new parallel version
+(4 solvers), has only an iteration budget, calibrated to our wall clock per instance. All 60
+instance-seeds were checked with `src/verifier.py` / `src/verify_filo2.py` (all feasible, all
+costs match). Script: `tools/iset_three_way.sh`; summary: `tools/analyze_iset.py`.
+
+| Instance | n | Q | vs FILO2 (mean gap, seeds ours cheaper) | vs FILO2x |
+|---|---|---|---|---|
+| Valle-D'Aosta | 20K | 50 | +0.542% (0/3) | +0.698% (0/3) |
+| Molise | 50K | 50 | +0.303% (0/3) | +0.422% (0/3) |
+| Trentino-Alto-Adige | 100K | 150 | +0.969% (0/3) | +1.239% (0/3) |
+| Basilicata | 150K | 150 | +1.127% (0/3) | +1.289% (0/3) |
+| Umbria | 200K | 50 | +0.069% (0/3) | +0.190% (0/3) |
+| Abruzzo | 250K | 200 | +0.686% (0/3) | +0.853% (0/3) |
+| Friuli-Venezia-Giulia | 300K | 200 | +0.458% (0/3) | +0.591% (0/3) |
+| Liguria | 320K | 50 | +0.014% (1/3) | +0.153% (0/3) |
+| Calabria | 380K | 50 | +0.183% (0/3) | +0.389% (0/3) |
+| Marche | 420K | 200 | +0.510% (0/3) | +0.760% (0/3) |
+| Sardegna | 470K | 200 | +0.736% (0/3) | +1.284% (0/3) |
+| Campania | 500K | 200 | +0.595% (0/3) | +0.980% (0/3) |
+| Piemonte | 600K | 50 | **−0.034% (2/3)** | +0.174% (0/3) |
+| Toscana | 700K | 150 | +0.091% (0/3) | +0.406% (0/3) |
+| Puglia | 750K | 200 | +0.301% (0/3) | +0.833% (0/3) |
+| Sicilia | 800K | 200 | +0.071% (1/3) | +0.372% (0/3) |
+| Veneto | 850K | 200 | +0.160% (0/3) | not run* |
+| Emilia-Romagna | 900K | 50 | **−0.036% (2/3)** | not run* |
+| Lombardia | 950K | 150 | **−0.065% (3/3)** | not run* |
+| Lazio | 1M | 50 | **−0.091% (3/3)** | not run* |
+
+Gaps are ours / theirs − 1; negative means ours is cheaper.
+\* FILO2x needs ~9.7 GB from 850K customers up and paged heavily on the 10 GB VM (Lombardia
+took 5.5x our wall clock), so its timing there is meaningless; those four need a bigger machine.
+
+What this shows:
+- **Against FILO2, the advantage grows with instance size.** Ahead on average on four
+  instances, all ≥ 600K (Piemonte, Emilia-Romagna, Lombardia, Lazio); within 0.1% on four more (Umbria, Liguria, Toscana, Sicilia);
+  behind by up to 1.1% on the small and mid-sized instances. Over all 20 the mean gap is +0.33%.
+  Lazio here is −0.091% over 3 seeds with this config, smaller than the 10-seed result in the
+  table above. Valle-D'Aosta's tie in that table used a config tuned for it; with the fixed
+  config it is 0.54% behind.
+- **The gap is almost entirely route count.** Our solution has more routes than FILO2's on 18 of
+  20 instances, and the surplus-route percentage predicts the cost gap with Pearson r = 0.96
+  (20 instance means; r = 0.95 over all 60 runs), slope ≈ 0.8, intercept ≈ 0. Each extra route
+  is a whole extra depot round trip, which is why long-route instances (Q = 150–200) lose more
+  at the same size. Route minimisation, not local search, is the stage to improve: its budget
+  is fixed (`--routemin-k 500 --routemin-iters 12000`) whatever the instance size.
+- **FILO2x is stronger:** it beats ours on all 16 instances it could run, by 0.67% on average
+  (0.58% over the 33 runs whose wall clock was within 5% of ours).
 
 ## How the pipeline works (summary — full depth in [`docs/reports/012_architecture_overview.md`](docs/reports/012_architecture_overview.md))
 
@@ -187,6 +239,8 @@ header.
 | `VrpParser.{hpp,cpp}` | CVRPLIB `.vrp` file reader. |
 | `verifier.py` / `verify_filo2.py` | Independent cost/feasibility checkers, see above. |
 | `tools/bench.py`, `tools/compare_bench.py`, `tools/score_sol.py` | Multi-seed benchmarking harness, BKS/FILO2 comparison scoring. |
+| `tools/iset_three_way.sh`, `tools/analyze_iset.py` | The 20-instance run against FILO2 and FILO2x, and its summary/verification. |
+| `tools/filo2x_three_way.sh`, `tools/analyze_three_way.py` | The same three-way comparison, multi-seed on Lazio alone. |
 
 ## Documentation
 
@@ -238,8 +292,8 @@ The local-search operators and ROUTEMIN are close ports of FILO2's published tec
 adapted to this codebase's data structures. What's original here is the parallel
 partition/heal architecture itself, the specific scoping decisions in the operators ported
 into it (e.g. the ejection chain's depth-2 cutoff), and the empirical scale-dependent
-characterization in the results table above (the finding that Lazio and Lombardia, similar
-scale, similar architecture, land on opposite sides of a win/loss is not something this
-project set out looking for). See report 012's "What's original here, and what isn't" section
+characterization in the 20-instance run above (that the advantage grows with size and that
+the remaining gap is almost entirely surplus routes was not something this project set out
+looking for). See report 012's "What's original here, and what isn't" section
 for the full accounting, and report 011's closing note for where this stands relative to a
 publishable research contribution.
