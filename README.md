@@ -1,6 +1,6 @@
 # Parallel Chunked CVRP Solver
 
-**Author:** Janay Bhanushali · [github.com/Janay05](https://github.com/Janay05) · [MIT licensed](LICENSE)
+**Author:** Janay Bhanushali · [github.com/Janay05](https://github.com/Janay05) · [janay05.github.io](https://janay05.github.io) · [MIT licensed](LICENSE)
 
 A multi-threaded C++ solver for the Capacitated Vehicle Routing Problem (CVRP). Instead of
 running one search over the whole instance, it partitions the graph geographically into
