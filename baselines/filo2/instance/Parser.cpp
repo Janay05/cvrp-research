@@ -1,3 +1,4 @@
+// Modified 2 June 2026 by Janay Bhanushali: demands read as floating point (see ../MODIFICATIONS.md).
 #include "Parser.hpp"
 
 #include <cstring>

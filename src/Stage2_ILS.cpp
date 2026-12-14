@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Janay Bhanushali. Licensed under GPL-3.0 (see LICENSE).
+// Contains code adapted from FILO2 (Luca Accorsi and Daniele Vigo, GPL-3.0,
+// https://github.com/acco93/filo2): exchange operators, ROUTEMIN and the bin-packing bound.
 #include "Stage2_ILS.hpp"
 #include <algorithm>
 #include <cmath>

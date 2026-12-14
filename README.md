@@ -1,6 +1,6 @@
 # Parallel Chunked CVRP Solver
 
-**Author:** Janay Bhanushali · [github.com/Janay05](https://github.com/Janay05) · [janay05.github.io](https://janay05.github.io) · [MIT licensed](LICENSE)
+**Author:** Janay Bhanushali · [github.com/Janay05](https://github.com/Janay05) · [janay05.github.io](https://janay05.github.io) · [GPL-3.0 licensed](LICENSE)
 
 A multi-threaded C++ solver for the Capacitated Vehicle Routing Problem (CVRP). Instead of
 running one search over the whole instance, it partitions the graph geographically into
@@ -297,3 +297,23 @@ the remaining gap is almost entirely surplus routes was not something this proje
 looking for). See report 012's "What's original here, and what isn't" section
 for the full accounting, and report 011's closing note for where this stands relative to a
 publishable research contribution.
+
+## License
+
+This project is licensed under the GNU General Public License v3.0 (see [`LICENSE`](LICENSE)).
+
+Parts of the solver are adapted from [FILO2](https://github.com/acco93/filo2) by Luca Accorsi
+and Daniele Vigo, which is licensed under GPL-3.0:
+
+- `src/Stage1_Construction.cpp`: Clarke & Wright savings construction (from FILO2's `solution/savings.hpp`).
+- `src/Stage2_ILS.cpp`: the E21/E22/E31/E32/E33 exchange operators and their reversed variants
+  (from FILO2's `localsearch/`), the ROUTEMIN heuristic (`opt/routemin.hpp`), the bin-packing
+  route bound (`opt/bpp.hpp`), and ideas from its ruin-and-recreate, ejection chain and
+  simulated-annealing code.
+
+`baselines/filo2/` is a copy of FILO2, used only as the comparison baseline, under its own
+GPL-3.0 license. It has one local change, listed in
+[`baselines/filo2/MODIFICATIONS.md`](baselines/filo2/MODIFICATIONS.md).
+
+Versions of this repository before this change were labelled MIT. Because they already
+contained the FILO2-derived code above, they should also be treated as GPL-3.0.

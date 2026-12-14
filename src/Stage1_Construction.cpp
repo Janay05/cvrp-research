@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Janay Bhanushali. Licensed under GPL-3.0 (see LICENSE).
+// The Clarke & Wright construction is adapted from FILO2 (Luca Accorsi and Daniele Vigo,
+// GPL-3.0, https://github.com/acco93/filo2), solution/savings.hpp.
 #include "Stage1_Construction.hpp"
 #include "UnionFind.hpp"
 #include <algorithm>
