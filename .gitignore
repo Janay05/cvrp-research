@@ -61,3 +61,10 @@ build/
 
 #AWS key
 *.pem
+# Raw experiment output (keep summary CSVs only)
+results/bench/*/
+src/results/
+results/final_solution.txt
+results/run_log.txt
+__pycache__/
+*.pyc
