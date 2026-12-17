@@ -36,7 +36,7 @@ self-reported cost. Full methodology, the seed counts behind each result, and a
 
 ## All 20 Italian-region instances, one fixed configuration
 
-To see where the architecture wins and where it doesn't, the current build (source at `56090c9`) was run on every
+To see where the architecture wins and where it doesn't, the current build (source at `7fc6897`) was run on every
 I-set instance with **one configuration and no per-instance tuning** (the Lazio config, stage
 budgets scaled by max(0.25, n / 1M)), 3 seeds each, `-p 4`, on a 10 GB WSL2 VM (i7-14700HX).
 FILO2 (1 thread) got exactly our wall clock per run. FILO2x, the authors' new parallel version
